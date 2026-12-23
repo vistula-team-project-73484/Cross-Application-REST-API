@@ -1,30 +1,28 @@
 package vistula.edu.pl.CRUD_App;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 
+import java.math.BigDecimal;
+
 @SpringBootApplication
 public class CrudApplication {
 
-    private static final Logger log = LoggerFactory.getLogger(CrudApplication.class);
-
     public static void main(String[] args) {
-        SpringApplication.run(CrudApplication.class);
+        SpringApplication.run(CrudApplication.class, args);
     }
 
     @Bean
-    public CommandLineRunner loadData(CustomerRepository repository) {
+    public CommandLineRunner loadData(ProductRepository repository) {
         return args -> {
             if (repository.count() == 0) {
-                repository.save(new Customer("Jamal", "Harton"));
-                repository.save(new Customer("Krissy", "McLauren"));
+                repository.save(new Product("Wireless Headphones", "Bluetooth, black",
+                        new BigDecimal("49.99"), 20));
+                repository.save(new Product("USB-C Cable", "1 m, braided",
+                        new BigDecimal("7.50"), 100));
             }
         };
     }
-
 }
