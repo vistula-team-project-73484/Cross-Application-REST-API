@@ -1,44 +1,71 @@
-# First-Java-CRUD-REST
+# Cross-Application REST API
 
-**Student ID:** 73484
+- **Student ID:** 73484
+- **Partner's student ID:** 73176
+- **Deployed application:** https://cross-application-rest-api-ti3j.onrender.com
+- **Partner's deployed application:** https://cross-app-73176.onrender.com
+- **Partner's GitHub repository:** [PARTNER_REPO_URL](https://github.com/vistula-team-project-73176/Cross-Application-REST-API)
 
-Spring Boot + Vaadin CRUD application for customers, extended with a REST API (JSON).
-The Vaadin GUI (http://localhost:8080) and the REST API use the same `CustomerRepository`, so they share the same data.
+## Description
+A product management application built with Java, Spring Boot and Vaadin. It provides create, read, update and delete operations for its own products, stored in a Neon PostgreSQL database, and exposes them through a REST API. Its backend also retrieves the partner's products through their REST API and shows them separately as "External supplier products". If the partner API is unavailable, local features keep working.
 
-## Run
-Requirements: JDK (version set in `pom.xml`), no separate Maven install needed.
+## REST API
+Base URL: `https://cross-application-rest-api-ti3j.onrender.com`
 
-    ./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
-
-App: http://localhost:8080  (GUI)  |  API base: http://localhost:8080/api
-
-## Endpoints
-| Method | Endpoint | Description | Status codes |
+| Method | Path | Description | Status |
 |---|---|---|---|
-| GET | /api/customers | All customers | 200 |
-| GET | /api/customers/{id} | Customer by ID | 200, 404 |
-| POST | /api/customers | Create customer | 201, 400 |
-| PUT | /api/customers/{id} | Update customer | 200, 400, 404 |
-| DELETE | /api/customers/{id} | Delete customer | 204, 404 |
-| GET | /api/customers?name=John | Filter by first or last name | 200 |
-| GET | /api/info | studentId, applicationName, version | 200 |
-| GET | /api/customers/statistics | totalCustomers, contributorStudentId | 200 |
+| GET | `/api/products` | List products | 200 |
+| GET | `/api/products/{id}` | Get one product | 200, 404 |
+| POST | `/api/products` | Create product | 201, 400 |
+| PUT | `/api/products/{id}` | Update product | 200, 400, 404 |
+| DELETE | `/api/products/{id}` | Delete product | 204, 404 |
 
-## Example requests
-    curl http://localhost:8080/api/info
-    curl http://localhost:8080/api/customers
-    curl "http://localhost:8080/api/customers?name=Bauer"
-    curl -X POST http://localhost:8080/api/customers -H "Content-Type: application/json" -d '{"firstName":"John","lastName":"Smith"}'
-    curl -X PUT http://localhost:8080/api/customers/1 -H "Content-Type: application/json" -d '{"firstName":"Jack","lastName":"Updated"}'
-    curl -X DELETE http://localhost:8080/api/customers/1
-    curl http://localhost:8080/api/customers/9999        # 404
-    curl http://localhost:8080/api/customers/statistics
+Example request:
+```http
+POST /api/products
+Content-Type: application/json
 
-More ready-made requests are in `requests.http` (IntelliJ HTTP Client).
+{"name":"Mouse","description":"Wireless, white","price":19.99,"stock":15}
+```
+
+Response (`201 Created`):
+```json
+{"id":3,"name":"Mouse","description":"Wireless, white","price":19.99,"stock":15}
+```
+
+`GET /api/products` response:
+```json
+[{"id":1,"name":"Wireless Headphones","description":"Bluetooth, black","price":49.99,"stock":20}]
+```
+
+## Architecture
+```mermaid
+flowchart LR
+  U[Browser] --> A[Application 73484]
+  A --> DA[(Neon PostgreSQL)]
+  B[Application 73176] --> DB[(Partner database)]
+  A -- GET /api/products --> B
+  B -- GET /api/products --> A
+```
+
+## Run locally
+Requires JDK 21 or newer, matching the version in `pom.xml`.
+
+```powershell
+git clone https://github.com/vistula-team-project-73484/Cross-Application-REST-API
+cd Cross-Application-REST-API
+$env:PARTNER_API_URL="https://cross-app-73176.onrender.com"
+.\mvnw.cmd spring-boot:run
+```
+
+Open http://localhost:8080. Without `DB_URL`, the app uses a local H2 database.
 
 ## Screenshots
-See the `doc/` directory.
+### Local and external products
+![Main page](doc/main.png)
 
-## Pull Requests
-- Partner's PR (statistics endpoint in this repo): https://github.com/vistula-team-project-73484/First-Java-CRUD-REST/pull/2
-- My PR (statistics endpoint in partner's repo): https://github.com/vistula-team-project-73176/First-Java-CRUD-REST/pull/1
+### REST API response
+![API](doc/api.png)
+
+### Partner API unavailable
+![Unavailable](doc/unavailable.png)

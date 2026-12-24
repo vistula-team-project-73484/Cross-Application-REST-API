@@ -1,4 +1,4 @@
-@host = http://localhost:8080
+@host = https://cross-application-rest-api-ti3j.onrender.com
 
 ### Info
 GET {{host}}/api/info
